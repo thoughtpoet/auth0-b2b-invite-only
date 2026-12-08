@@ -1,0 +1,54 @@
+
+> provision
+> node --env-file=.env.provisioner scripts/provision.ts --write-env
+
+
+1. Shared database connection
+  GET    /api/v2/connections?take=50&strategy=auth0&name=B2B-Shared-DB
+  GET    /api/v2/connections/con_DTbH2awiGGIQoEsV
+  → con_DTbH2awiGGIQoEsV already has disable_signup=true
+
+2. Portal application (Regular Web App, organizations required)
+  GET    /api/v2/clients?is_global=false&include_totals=true&per_page=100&page=0
+  PATCH  /api/v2/clients/Pn1nFKKGdAmlFKsp2cINWDha2BqXs5AT {"callbacks":["http://localhost:3000/auth/callback"],"allowed_logout_urls":["http://localhost:3000"],"web_origins":["http://localhost:3000"],"initiate_login_uri":"https://example.com/login","oidc_conformant":true,"organization_usage":"require","organization_require_behavior":"post_login_prompt","grant_types":["authorization_code","refresh_token"]}
+  → settings enforced on Pn1nFKKGdAmlFKsp2cINWDha2BqXs5AT
+
+3. Connections enabled for the portal
+  GET    /api/v2/connections?take=50
+  GET    /api/v2/connections/con_DTbH2awiGGIQoEsV/clients
+  GET    /api/v2/connections/con_8N9j8zsvmCiqrLBV/clients
+  GET    /api/v2/connections/con_A5ehz2jxsflvGS2Y/clients
+
+4. Organizations
+  GET    /api/v2/organizations/name/acme-database-org
+  → acme-database-org exists (org_xX4Sq68O1X9j443K)
+  GET    /api/v2/organizations/org_xX4Sq68O1X9j443K/enabled_connections/con_DTbH2awiGGIQoEsV
+  GET    /api/v2/organizations/name/contoso-sso-org
+  → contoso-sso-org exists (org_v20i63IzEDSncvWw)
+  GET    /api/v2/organizations/org_v20i63IzEDSncvWw/enabled_connections/con_DTbH2awiGGIQoEsV
+
+5. Management client for the portal
+  GET    /api/v2/client-grants?client_id=xDrbtfMGNMvjouz4qvcEHaQKiutbnD2v&audience=https%3A%2F%2Fdev-j2cv13morymsgr7c.us.auth0.com%2Fapi%2Fv2%2F
+  → scopes already granted
+
+Done
+{
+  "connection": "con_DTbH2awiGGIQoEsV",
+  "app": "Pn1nFKKGdAmlFKsp2cINWDha2BqXs5AT",
+  "managementApp": "xDrbtfMGNMvjouz4qvcEHaQKiutbnD2v",
+  "orgs": [
+    {
+      "id": "org_xX4Sq68O1X9j443K",
+      "name": "acme-database-org",
+      "displayName": "Acme Database Org"
+    },
+    {
+      "id": "org_v20i63IzEDSncvWw",
+      "name": "contoso-sso-org",
+      "displayName": "Contoso SSO Org"
+    }
+  ]
+}
+  GET    /api/v2/clients/Pn1nFKKGdAmlFKsp2cINWDha2BqXs5AT?fields=client_secret
+  GET    /api/v2/clients/xDrbtfMGNMvjouz4qvcEHaQKiutbnD2v?fields=client_secret
+  → wrote app/.env.local

@@ -1,0 +1,19 @@
+{
+  "name": "auth0-b2b-invite-only",
+  "private": true,
+  "type": "module",
+  "description": "Invite-only B2B sign-in with Auth0 Organizations: provisioning, a Next.js portal, and end-to-end tests.",
+  "scripts": {
+    "provision": "node --env-file=.env.provisioner scripts/provision.ts",
+    "verify": "node --env-file=.env.provisioner scripts/verify.ts",
+    "dev": "npm run dev --prefix app",
+    "test:e2e": "playwright test",
+    "test": "npm run verify && npm run test:e2e"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

@@ -1,0 +1,48 @@
+
+> test
+> npm run verify && npm run test:e2e
+
+
+> verify
+> node --env-file=.env.provisioner scripts/verify.ts
+
+PASS  connection B2B-Shared-DB exists                                           
+PASS  connection: public sign-up disabled (disable_signup)                      
+PASS  app B2B Invite Test App exists                                            
+PASS  app: organizations required (organization_usage=require)                  require
+PASS  app: org chosen at login (organization_require_behavior)                  post_login_prompt
+PASS  app: Application Login URI set (needed for invitations)                   https://example.com/login
+PASS  app: only the shared connection is enabled (no social, no default DB)     B2B-Shared-DB
+PASS  acme-database-org: shared connection enabled                              
+PASS  acme-database-org: org sign-up off (is_signup_enabled=false)              
+PASS  acme-database-org: no auto-membership (assign_membership_on_login=false)  
+PASS  contoso-sso-org: shared connection enabled                                
+PASS  contoso-sso-org: org sign-up off (is_signup_enabled=false)                
+PASS  contoso-sso-org: no auto-membership (assign_membership_on_login=false)    
+PASS  public sign-up via /dbconnections/signup refused (B2B-Shared-DB)          400 public signup is disabled
+WARN  Username-Password-Authentication allows public sign-up. Accounts made there cannot reach the portal's orgs, but they exist in the tenant.
+
+14/14 checks passed
+
+> test:e2e
+> playwright test
+
+
+Running 14 tests using 1 worker
+
+  ✓   1 tests/e2e/invite-only.spec.ts:29:5 › Universal Login is closed to the public › Acme Database Org: no sign-up link and no social buttons (712ms)
+  ✓   2 tests/e2e/invite-only.spec.ts:29:5 › Universal Login is closed to the public › Contoso SSO Org: no sign-up link and no social buttons (655ms)
+  ✓   3 tests/e2e/invite-only.spec.ts:39:3 › Universal Login is closed to the public › signed-out visitors to /admin and /dashboard land on the org picker (1.2s)
+  ✓   4 tests/e2e/invite-only.spec.ts:50:3 › Membership is enforced per organization › a member signs in to their organization (2.5s)
+  ✓   5 tests/e2e/invite-only.spec.ts:58:3 › Membership is enforced per organization › the same user is refused by an organization they don't belong to (1.7s)
+  ✓   6 tests/e2e/invite-only.spec.ts:64:3 › Membership is enforced per organization › an unknown invitation ticket is rejected (590ms)
+  ✓   7 tests/e2e/invite-only.spec.ts:71:3 › Invitation lifecycle › an Acme member invites a new person: account created, invitation pending, not yet a member (4.5s)
+  ✓   8 tests/e2e/invite-only.spec.ts:89:3 › Invitation lifecycle › the account exists but cannot sign in to Acme before accepting (2.9s)
+  ✓   9 tests/e2e/invite-only.spec.ts:103:3 › Invitation lifecycle › accepting the invitation signs them in and makes them a member (2.4s)
+  ✓  10 tests/e2e/invite-only.spec.ts:120:3 › Invitation lifecycle › an accepted invitation cannot be used again (616ms)
+  ✓  11 tests/e2e/invite-only.spec.ts:127:3 › Invitation lifecycle › membership in Acme does not grant access to Contoso (1.8s)
+  ✓  12 tests/e2e/invite-only.spec.ts:133:3 › Invitation lifecycle › a revoked invitation is rejected (5.4s)
+  ✓  13 tests/e2e/invite-only.spec.ts:149:3 › Invitation lifecycle › inviting someone who already has an account yields a single invitation link (3.1s)
+  ✓  14 tests/e2e/invite-only.spec.ts:160:1 › public sign-up is refused by the Authentication API (289ms)
+
+  14 passed (30.9s)

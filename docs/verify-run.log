@@ -1,0 +1,21 @@
+
+> verify
+> node --env-file=.env.provisioner scripts/verify.ts
+
+PASS  connection B2B-Shared-DB exists                                           
+PASS  connection: public sign-up disabled (disable_signup)                      
+PASS  app B2B Invite Test App exists                                            
+PASS  app: organizations required (organization_usage=require)                  require
+PASS  app: org chosen at login (organization_require_behavior)                  post_login_prompt
+PASS  app: Application Login URI set (needed for invitations)                   https://example.com/login
+PASS  app: only the shared connection is enabled (no social, no default DB)     B2B-Shared-DB
+PASS  acme-database-org: shared connection enabled                              
+PASS  acme-database-org: org sign-up off (is_signup_enabled=false)              
+PASS  acme-database-org: no auto-membership (assign_membership_on_login=false)  
+PASS  contoso-sso-org: shared connection enabled                                
+PASS  contoso-sso-org: org sign-up off (is_signup_enabled=false)                
+PASS  contoso-sso-org: no auto-membership (assign_membership_on_login=false)    
+PASS  public sign-up via /dbconnections/signup refused (B2B-Shared-DB)          400 public signup is disabled
+WARN  Username-Password-Authentication allows public sign-up. Accounts made there cannot reach the portal's orgs, but they exist in the tenant.
+
+14/14 checks passed
