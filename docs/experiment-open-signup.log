@@ -1,0 +1,11 @@
+{
+  "A_orgLoginShowsSignUpLink": false,
+  "B_invitationScreen": [
+    "Accept your invitation to sign up | B2B Invite Test App",
+    "Sign Up to accept Experiment's invitation to join Acme Database Org on B2B Invite Test App."
+  ],
+  "C_landedOn": "/dashboard",
+  "C_isMemberAfterSignUp": true,
+  "D_directSignUpStatus": 200,
+  "restored_disable_signup": true
+}

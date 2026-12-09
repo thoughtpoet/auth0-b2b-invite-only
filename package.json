@@ -8,7 +8,8 @@
     "verify": "node --env-file=.env.provisioner scripts/verify.ts",
     "dev": "npm run dev --prefix app",
     "test:e2e": "playwright test",
-    "test": "npm run verify && npm run test:e2e"
+    "test": "npm run verify && npm run test:e2e",
+    "experiment:open-signup": "node --env-file=.env.provisioner scripts/experiment-open-signup.ts"
   },
   "engines": {
     "node": ">=22.18"

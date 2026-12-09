@@ -1,8 +1,8 @@
 # Invite-only B2B sign-in with Auth0 Organizations: what an invitation can and can't do
 
 *How I set up a locked-down, multi-customer login on Auth0, tested a popular claim about
-invitations, found it was wrong, and built (and tested end to end) the pattern that actually
-works.*
+invitations, found it was wrong, built (and tested end to end) a pattern that works, and then
+found a simpler one.*
 
 ---
 
@@ -42,8 +42,9 @@ It's a **log-in** screen, not a sign-up screen. Any password fails with *Wrong e
 password*, because the account doesn't exist. The tenant logs agree (`fu`, *Wrong email or
 password*, on `B2B-Shared-DB`).
 
-**With sign-up disabled on the connection and on the organization, an invitation does not
-create accounts. It only grants membership to an account that already exists.**
+**With sign-up disabled on the connection, an invitation does not create accounts. It only
+grants membership to an account that already exists.** (Keep the condition in mind. It turns
+out to matter: see [*A simpler model*](#a-simpler-model-let-the-invitation-be-the-sign-up) below.)
 
 The lockdown half of the claim does hold. Opening the organization's login page without an
 invitation shows no *Sign up* link at all.
@@ -168,10 +169,42 @@ Dashboards are hard to diff. This repo treats the tenant as code:
 - [`dashboard-settings.md`](dashboard-settings.md) maps every setting to where it lives in the
   Dashboard, the API field that controls it, and the check that proves it.
 
+## A simpler model: let the invitation be the sign-up
+
+A reviewer asked the obvious next question: what if we *allow* sign-up on the connection, keep
+org-level sign-up and auto-membership off, and create app users just-in-time? I tested exactly
+that ([script](../scripts/experiment-open-signup.ts), [log](experiment-open-signup.log)):
+
+| Check | Result |
+|---|---|
+| Organization login page without an invitation | Still **no** *Sign up* link |
+| Invitation for someone with no account | Auth0's own sign-up screen, email locked |
+| After signing up through the invitation | Signed in and an organization **member** |
+| `POST /dbconnections/signup`, no invitation | **200**: an account, but no membership |
+
+![Invitation sign-up screen](screenshots/experiment-open-signup-b-invitation.png)
+
+There's no server-side account creation, no set-password ticket, and one email (Auth0's
+invitation). Membership is still invite-only. The cost is that anyone can create orphan
+*accounts* through the Authentication API. They can't get into any organization, because the
+app requires one and auto-membership is off. For most teams that's a better trade than running
+your own account-creation flow. Just **never** pair database sign-up with auto-membership, or
+anyone can join any organization they can name.
+
+Enterprise SSO organizations don't fit either database pattern. Profiles are created at the
+customer's identity provider on first sign-in, so there's nothing to pre-create and no password.
+Enable the enterprise connection only on that organization and turn auto-membership **on**: the
+identity provider is the gate. The details, including migrating existing database users to SSO
+(linking vs. mapping by email), are in [sso-and-signup-models.md](sso-and-signup-models.md).
+
 ## Takeaways
 
-- Disabling sign-up on the connection and the org makes Universal Login genuinely invite-only.
-  But **an invitation won't create the account for you**. Create it server-side, then invite.
+- Turning off org-level sign-up and auto-membership is what makes *membership* invite-only.
+  The connection's sign-up flag only decides **who creates the account**: with it off, your
+  server does (then invites); with it on, the invitee does, on the invitation screen.
+- For database orgs, letting the invitation be the sign-up is usually simpler: one email, no
+  tickets, orphan accounts with no access. For SSO orgs, let the identity provider gate entry
+  with auto-membership on.
 - Keep **accounts** (tenant) and **membership** (organization) separate. Turn off
   auto-membership so an account alone never opens an org.
 - Audit which connections each app has enabled. New apps inherit more than you'd think.

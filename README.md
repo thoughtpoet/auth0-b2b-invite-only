@@ -8,7 +8,13 @@ A tested reference setup for multi-customer, **invite-only** login on Auth0:
   native organization invitation grants membership.
 
 📝 **Read the write-up:** [docs/blog-post.md](docs/blog-post.md). It covers why an invitation
-alone does *not* bypass "Disable Sign Ups", and five pitfalls found along the way.
+alone does *not* bypass "Disable Sign Ups", when the invitation itself can be the sign-up, and
+five pitfalls found along the way.
+
+🔀 **Database vs. SSO organizations, and a simpler sign-up model:**
+[docs/sso-and-signup-models.md](docs/sso-and-signup-models.md). It covers whether the invite flow
+applies to SSO orgs, how many emails users get, migrating database users to SSO, and a tested
+variant where the invitation itself is the sign-up.
 
 🗺️ **Every setting, three ways:** [docs/dashboard-settings.md](docs/dashboard-settings.md) maps
 each one to the Dashboard location, the Management API call, and the check that proves it.
@@ -19,6 +25,7 @@ each one to the Dashboard location, the Management API call, and the check that 
 |---|---|
 | [`scripts/provision.ts`](scripts/provision.ts) | Idempotent tenant provisioning. Logs every Management API call ([sample run](docs/provision-run.log)). |
 | [`scripts/verify.ts`](scripts/verify.ts) | Read-only tenant checks (14) ([sample run](docs/verify-run.log)). |
+| [`scripts/experiment-open-signup.ts`](scripts/experiment-open-signup.ts) | Temporarily allows sign-up on the connection to test invitation sign-up, then restores it ([log](docs/experiment-open-signup.log)). Needs the portal running. |
 | [`tests/e2e/`](tests/e2e/invite-only.spec.ts) | 14 Playwright tests through the real Auth0 Universal Login. |
 | [`app/`](app) | Next.js 16 portal using `@auth0/nextjs-auth0` v4. |
 | [`docs/screenshots/`](docs/screenshots) | Screenshots captured by the e2e run. |
